@@ -5,9 +5,12 @@ import {
 } from "react";
 import {
   Box,
+  Static,
   Text,
   useApp,
   useInput,
+  useStdout,
+  useWindowSize,
 } from "ink";
 import { Agent } from "../agent.ts";
 import type {
@@ -54,6 +57,11 @@ interface UiMessage {
   text: string;
   display: ToolDisplay | "markdown";
   language: string | null;
+}
+
+interface VisibleTranscript {
+  version: number;
+  messages: UiMessage[];
 }
 
 type PendingApproval = PermissionRequest;
@@ -159,13 +167,22 @@ const helpText =
       return `${usage.padEnd(22)}${command.description}`;
     })
     .join("\n") +
-  "\n\nCtrl+C cancels active work. Ctrl+U clears the input. Up/Down recalls input history.";
+  "\n\nCtrl+C cancels active work. Ctrl+U clears the input. Up/Down recalls input history." +
+  "\nUse the terminal scrollbar, mouse wheel, or trackpad to review completed output.";
+
+const clearVisibleTerminalEscape = "\u001B[2J\u001B[H";
 
 export function App(props: AppProps) {
   const { exit } = useApp();
+  const terminal = useStdout();
+  const windowSize = useWindowSize();
   const [input, setInput] = useState("");
   const [cursor, setCursor] = useState(0);
-  const [messages, setMessages] = useState<UiMessage[]>([]);
+  const [transcript, setTranscript] =
+    useState<VisibleTranscript>({
+      version: 0,
+      messages: [],
+    });
   const [streamingText, setStreamingText] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("Ready");
@@ -266,7 +283,11 @@ export function App(props: AppProps) {
   }
 
   const runtime = runtimeReference.current;
-  const visibleMessages = messages.slice(-24);
+  const liveStreamingText = limitLiveDisplayText(
+    streamingText,
+    windowSize.columns,
+    Math.max(2, windowSize.rows - 14),
+  );
   const slashSuggestions = getSlashSuggestions(input);
   const selectedSlashIndex = Math.min(
     slashIndex,
@@ -340,8 +361,26 @@ export function App(props: AppProps) {
     };
 
     nextMessageId.current += 1;
-    setMessages(function (oldMessages) {
-      return [...oldMessages, message];
+    setTranscript(function (oldTranscript) {
+      return {
+        ...oldTranscript,
+        messages: [...oldTranscript.messages, message],
+      };
+    });
+  }
+
+  function replaceVisibleTranscript(
+    nextMessages: UiMessage[],
+  ): void {
+    if (terminal.stdout.isTTY) {
+      terminal.write(clearVisibleTerminalEscape);
+    }
+
+    setTranscript(function (oldTranscript) {
+      return {
+        version: oldTranscript.version + 1,
+        messages: nextMessages,
+      };
     });
   }
 
@@ -382,7 +421,6 @@ export function App(props: AppProps) {
           } satisfies Omit<UiMessage, "id">,
         ];
       })
-      .slice(-20)
       .map(function (message) {
         const restoredMessage: UiMessage = {
           id: nextMessageId.current,
@@ -405,7 +443,7 @@ export function App(props: AppProps) {
       language: null,
     });
     nextMessageId.current += 1;
-    setMessages(restored);
+    replaceVisibleTranscript(restored);
   }
 
   function refreshStats(): void {
@@ -605,13 +643,13 @@ export function App(props: AppProps) {
       }
 
       if (command === "/clear") {
-        setMessages([]);
+        replaceVisibleTranscript([]);
         return;
       }
 
       if (command === "/reset" || command === "/new") {
         runtime.agent.reset();
-        setMessages([]);
+        replaceVisibleTranscript([]);
         const nextSessionId = createSessionId();
 
         setSessionId(nextSessionId);
@@ -985,7 +1023,7 @@ export function App(props: AppProps) {
     }
 
     if (key.ctrl && pressedKey === "l") {
-      setMessages([]);
+      replaceVisibleTranscript([]);
       return;
     }
 
@@ -1098,97 +1136,119 @@ export function App(props: AppProps) {
   }
 
   return (
-    <Box
-      flexDirection="column"
-      width="100%"
-    >
-      <Header
-        model={model}
-        sessionId={sessionId}
-        sessionTitle={sessionTitle}
-        busy={busy}
-        status={status}
-        stats={stats}
-      />
-
-      <Box
-        flexDirection="column"
-        paddingX={1}
+    <>
+      <Static
+        key={transcript.version}
+        items={transcript.messages}
+        style={{
+          paddingLeft: 1,
+          paddingRight: 1,
+        }}
       >
-        {visibleMessages.map(function (message) {
+        {function (message) {
           return (
             <Message
               key={message.id}
               message={message}
             />
           );
-        })}
+        }}
+      </Static>
 
-        {streamingText ? (
-          <Message
-            message={{
-              id: -1,
-              kind: "assistant",
-              title: "NANO · STREAMING",
-              text: streamingText,
-              display: "markdown",
-              language: null,
-            }}
-          />
-        ) : null}
-
-        {activeTools.map(function (tool) {
-          return (
-            <Box
-              key={tool.id}
-              marginTop={1}
-            >
-              <Text color="yellow">│ ◐ {tool.name}</Text>
-              {tool.detail ? (
-                <Text dimColor> · {tool.detail}</Text>
-              ) : null}
-            </Box>
-          );
-        })}
-      </Box>
-
-      {pendingApproval ? (
-        <ApprovalCard approval={pendingApproval} />
-      ) : null}
-
-      {!pendingApproval &&
-      !sessionPicker &&
-      !busy &&
-      slashSuggestions.length > 0 ? (
-        <SlashMenu
-          commands={slashSuggestions}
-          selectedIndex={selectedSlashIndex}
+      <Box
+        flexDirection="column"
+        width="100%"
+        maxHeight={Math.max(1, windowSize.rows - 1)}
+        overflowY="hidden"
+      >
+        <Header
+          model={model}
+          sessionId={sessionId}
+          sessionTitle={sessionTitle}
+          busy={busy}
+          status={status}
+          stats={stats}
         />
-      ) : null}
 
-      <InputBox
-        input={input}
-        cursor={cursor}
-        busy={busy}
-        status={status}
-        sessionPicker={sessionPicker}
-      />
+        <Box
+          flexDirection="column"
+          maxHeight={Math.max(1, windowSize.rows - 14)}
+          justifyContent="flex-end"
+          overflowY="hidden"
+        >
+          <Box
+            flexDirection="column"
+            paddingX={1}
+          >
+            {liveStreamingText ? (
+              <Message
+                message={{
+                  id: -1,
+                  kind: "assistant",
+                  title: "NANO · STREAMING",
+                  text: liveStreamingText,
+                  display: "plain",
+                  language: null,
+                }}
+              />
+            ) : null}
 
-      <Box paddingX={1}>
-        <Text dimColor>
-          {pendingApproval
-            ? "y once · a session · n deny · Ctrl+C cancel"
-            : sessionPicker
-              ? "↑/↓ select · Enter resume · Esc cancel"
-              : slashSuggestions.length > 0
-                ? "↑/↓ select · Tab complete · Enter run · Esc close"
-              : (
-                  `Enter send · ↑/↓ history · Ctrl+U clear · ` +
-                  `Ctrl+C ${busy ? "cancel" : "exit"} · /help`
-                )}
-        </Text>
+            {activeTools.map(function (tool) {
+              return (
+                <Box
+                  key={tool.id}
+                  marginTop={1}
+                >
+                  <Text color="yellow">
+                    │ ◐ {tool.name}
+                  </Text>
+                  {tool.detail ? (
+                    <Text dimColor> · {tool.detail}</Text>
+                  ) : null}
+                </Box>
+              );
+            })}
+          </Box>
+
+          {pendingApproval ? (
+            <ApprovalCard approval={pendingApproval} />
+          ) : null}
+
+          {!pendingApproval &&
+          !sessionPicker &&
+          !busy &&
+          slashSuggestions.length > 0 ? (
+            <SlashMenu
+              commands={slashSuggestions}
+              selectedIndex={selectedSlashIndex}
+            />
+          ) : null}
+        </Box>
+
+        <InputBox
+          input={input}
+          cursor={cursor}
+          busy={busy}
+          status={status}
+          sessionPicker={sessionPicker}
+        />
+
+        <Box paddingX={1}>
+          <Text dimColor>
+            {pendingApproval
+              ? "y once · a session · n deny · Ctrl+C cancel"
+              : sessionPicker
+                ? "↑/↓ select · Enter resume · Esc cancel"
+                : slashSuggestions.length > 0
+                  ? "↑/↓ select · Tab complete · Enter run · Esc close"
+                : (
+                    `Enter send · ↑/↓ history · wheel scroll · ` +
+                    `Ctrl+C ${busy ? "cancel" : "exit"} · /help`
+                  )}
+          </Text>
+        </Box>
       </Box>
-    </Box>
+    </>
   );
 }
 
@@ -1619,6 +1679,67 @@ function limitDisplayText(text: string): string {
   const last = lines.slice(-20).join("\n").slice(-2_000);
 
   return `${first}\n... display shortened ...\n${last}`;
+}
+
+export function limitLiveDisplayText(
+  text: string,
+  terminalColumns: number,
+  maximumRows: number,
+): string {
+  if (!text) {
+    return "";
+  }
+
+  const marker = "... earlier live output hidden ...";
+  const rowsForText = Math.max(1, maximumRows - 1);
+  const contentColumns = Math.max(20, terminalColumns - 6);
+  const charactersPerRow = Math.max(
+    10,
+    Math.floor(contentColumns / 2),
+  );
+  const lines = text.split("\n");
+  const keptLines: string[] = [];
+  let remainingRows = rowsForText;
+  let index = lines.length - 1;
+  let shortened = false;
+
+  while (index >= 0 && remainingRows > 0) {
+    const line = lines[index] || "";
+    const characters = Array.from(line);
+    const lineRows = Math.max(
+      1,
+      Math.ceil(characters.length / charactersPerRow),
+    );
+
+    if (lineRows <= remainingRows) {
+      keptLines.unshift(line);
+      remainingRows -= lineRows;
+      index -= 1;
+      continue;
+    }
+
+    const characterBudget =
+      remainingRows * charactersPerRow;
+
+    if (characterBudget > 0) {
+      keptLines.unshift(
+        characters.slice(-characterBudget).join(""),
+      );
+    }
+
+    shortened = true;
+    break;
+  }
+
+  if (index >= 0) {
+    shortened = true;
+  }
+
+  if (!shortened) {
+    return text;
+  }
+
+  return `${marker}\n${keptLines.join("\n")}`;
 }
 
 function formatCompact(value: number): string {

@@ -181,10 +181,17 @@ Keyboard shortcuts:
 Enter       Send
 Up/Down     Recall input history
 Left/Right  Move the input cursor
+Wheel       Scroll completed conversation output
+Trackpad    Scroll completed conversation output
 Ctrl+U      Clear input
 Ctrl+L      Clear the visible transcript
 Ctrl+C      Cancel active work, or exit while idle
 ```
+
+Completed messages are written to the terminal's native scrollback, so they
+remain reviewable with the scrollbar, mouse wheel, or trackpad while the agent
+continues working. The live status and streaming output stay in a bounded
+region at the bottom of the terminal.
 
 Every new chat gets a UUID immediately. Each chat turn automatically updates that session in `.nanocoder/sessions`. Saved data includes the transcript, model, working directory, modified-file tracking, title, timestamps, and token usage. Resuming restores the agent context and the visible user/assistant transcript.
 

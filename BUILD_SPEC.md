@@ -570,8 +570,13 @@ Transcript:
 - yellow tool results;
 - blue informational messages;
 - red errors;
-- show only a reasonable recent visible window while keeping the full model
-  history in memory.
+- render completed messages with Ink's `Static` component so the terminal's
+  native scrollbar, mouse wheel, and trackpad can review them during active
+  work;
+- keep the live status, active tools, streaming answer, and prompt in a bounded
+  dynamic region shorter than the terminal viewport so repeated renders never
+  clear scrollback;
+- keep Up and Down assigned to input history rather than transcript scrolling.
 
 Prompt:
 
