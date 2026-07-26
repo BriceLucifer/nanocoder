@@ -1,0 +1,42 @@
+{
+  "name": "nanocoder",
+  "version": "1.0.0",
+  "description": "A small, complete coding agent written in TypeScript",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "nanocoder": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "tsx src/index.tsx",
+    "check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "verify": "npm run check && npm test && npm run build",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "tsc -p tsconfig.json && tsc-alias -p tsconfig.json -f -fe .js",
+    "prestart": "npm run build",
+    "start": "node --enable-source-maps dist/index.js",
+    "prepare": "npm run build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "@types/react": "^19.2.17",
+    "tsc-alias": "^1.9.1",
+    "tsx": "^4.23.1",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "cli-highlight": "^2.1.11",
+    "diff": "^9.0.0",
+    "ink": "^7.1.1",
+    "openai": "^6.49.0",
+    "react": "^19.2.8"
+  }
+}

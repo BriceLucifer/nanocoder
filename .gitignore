@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.nanocoder/
+.env
+.env.*
+!.env.example
