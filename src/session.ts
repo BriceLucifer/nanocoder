@@ -22,7 +22,7 @@ export class SessionStore {
   constructor(rootDirectory: string) {
     this.sessionsDirectory = join(
       rootDirectory,
-      ".nanocoder",
+      ".minicoder",
       "sessions",
     );
   }

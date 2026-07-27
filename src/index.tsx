@@ -18,12 +18,12 @@ async function main(): Promise<void> {
 
   if (argumentsValue.help) {
     console.log(`
-NanoCoder
+MiniCoder
 
 Usage:
-  nanocoder
-  nanocoder --continue
-  nanocoder --resume [session-id]
+  minicoder
+  minicoder --continue
+  minicoder --resume [session-id]
 
 Options:
   -c, --continue        Resume the most recent session

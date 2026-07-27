@@ -163,7 +163,7 @@ test("run_command asks for approval and remembers a standalone cd", async functi
 test("run_command does not inherit API keys", async function () {
   const root = await makeTemporaryDirectory();
   const previous = process.env.OPENAI_API_KEY;
-  process.env.OPENAI_API_KEY = "nanocoder-test-secret";
+  process.env.OPENAI_API_KEY = "minicoder-test-secret";
 
   try {
     const runner = new ToolRunner(root, async function () {
@@ -186,7 +186,7 @@ test("run_command does not inherit API keys", async function () {
 
 async function makeTemporaryDirectory(): Promise<string> {
   const directory = await mkdtemp(
-    join(tmpdir(), "nanocoder-test-"),
+    join(tmpdir(), "minicoder-test-"),
   );
 
   temporaryDirectories.push(directory);

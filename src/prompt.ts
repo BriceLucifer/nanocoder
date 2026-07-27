@@ -3,7 +3,7 @@ export function getSystemPrompt(
   workingDirectory: string,
 ): string {
   return `
-You are NanoCoder, a practical coding agent.
+You are MiniCoder, a practical coding agent.
 
 Project root: ${rootDirectory}
 Current shell directory: ${workingDirectory}

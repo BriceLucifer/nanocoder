@@ -1,4 +1,4 @@
-# Build Specification: Recreate NanoCoder
+# Build Specification: Recreate MiniCoder
 
 This document is a self-contained implementation prompt.
 
@@ -27,7 +27,7 @@ skip validation at the end.
 
 ## 1. Target result
 
-The finished program is a terminal coding agent named **NanoCoder**.
+The finished program is a terminal coding agent named **MiniCoder**.
 
 It must be able to:
 
@@ -108,7 +108,7 @@ Rules:
 - Fail with a clear error when the model is missing.
 - Default `MAX_CONTEXT_TOKENS` to `128000`.
 - Never print the API key.
-- Ignore `.env`, `.nanocoder`, `dist`, and `node_modules` in Git.
+- Ignore `.env`, `.minicoder`, `dist`, and `node_modules` in Git.
 
 ## 4. Project structure
 
@@ -426,7 +426,7 @@ Ignore these paths while listing and searching:
 node_modules/**
 .git/**
 dist/**
-.nanocoder/**
+.minicoder/**
 .env
 .env.*
 **/.env
@@ -518,7 +518,7 @@ Add `/compact` to force this process manually.
 Store sessions in:
 
 ```text
-.nanocoder/sessions/<id>.json
+.minicoder/sessions/<id>.json
 ```
 
 Requirements:
@@ -554,7 +554,7 @@ Build the UI with Ink.
 
 Header:
 
-- NanoCoder name;
+- MiniCoder name;
 - current status;
 - session title and short ID;
 - model;
@@ -644,11 +644,11 @@ Required slash commands:
 Support:
 
 ```bash
-nanocoder
-nanocoder --continue
-nanocoder --resume
-nanocoder --resume <id-or-prefix>
-nanocoder --help
+minicoder
+minicoder --continue
+minicoder --resume
+minicoder --resume <id-or-prefix>
+minicoder --help
 ```
 
 Semantics:

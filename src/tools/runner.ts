@@ -49,7 +49,7 @@ const ignoredPatterns = [
   "node_modules/**",
   ".git/**",
   "dist/**",
-  ".nanocoder/**",
+  ".minicoder/**",
   ".env",
   ".env.*",
   "**/.env",

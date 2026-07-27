@@ -117,7 +117,7 @@ function sessionData(text: string) {
 
 async function makeTemporaryDirectory(): Promise<string> {
   const directory = await mkdtemp(
-    join(tmpdir(), "nanocoder-session-test-"),
+    join(tmpdir(), "minicoder-session-test-"),
   );
 
   temporaryDirectories.push(directory);

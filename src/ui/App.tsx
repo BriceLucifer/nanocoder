@@ -153,7 +153,7 @@ const slashCommands: SlashCommand[] = [
   {
     name: "/exit",
     argument: "",
-    description: "Save and exit NanoCoder",
+    description: "Save and exit MiniCoder",
   },
 ];
 
@@ -1279,7 +1279,7 @@ function Header(props: {
     >
       <Box justifyContent="space-between">
         <Text bold color="cyan">
-          ◆ NanoCoder
+          ◆ MiniCoder
         </Text>
         <Spinner
           active={props.busy}

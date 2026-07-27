@@ -1,12 +1,12 @@
 {
-  "name": "nanocoder",
+  "name": "minicoder",
   "version": "1.0.0",
   "description": "A small, complete coding agent written in TypeScript",
   "private": true,
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "nanocoder": "dist/index.js"
+    "minicoder": "dist/index.js"
   },
   "files": [
     "dist"

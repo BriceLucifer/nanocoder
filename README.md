@@ -1,8 +1,8 @@
-# NanoCoder
+# MiniCoder
 
 A small, complete coding agent written in TypeScript.
 
-NanoCoder keeps the architecture readable while providing the parts needed for real coding sessions:
+MiniCoder keeps the architecture readable while providing the parts needed for real coding sessions:
 
 - Streaming model output
 - Function tools and safe parallel reads
@@ -20,7 +20,7 @@ NanoCoder keeps the architecture readable while providing the parts needed for r
 
 ## The agent loop
 
-![NanoCoder Agent Loop](docs/assets/agent-loop.png)
+![MiniCoder Agent Loop](docs/assets/agent-loop.png)
 
 The complete loop is intentionally visible in
 [`Agent.chat()`](src/agent.ts):
@@ -193,7 +193,7 @@ remain reviewable with the scrollbar, mouse wheel, or trackpad while the agent
 continues working. The live status and streaming output stay in a bounded
 region at the bottom of the terminal.
 
-Every new chat gets a UUID immediately. Each chat turn automatically updates that session in `.nanocoder/sessions`. Saved data includes the transcript, model, working directory, modified-file tracking, title, timestamps, and token usage. Resuming restores the agent context and the visible user/assistant transcript.
+Every new chat gets a UUID immediately. Each chat turn automatically updates that session in `.minicoder/sessions`. Saved data includes the transcript, model, working directory, modified-file tracking, title, timestamps, and token usage. Resuming restores the agent context and the visible user/assistant transcript.
 
 `--continue` loads the most recently updated session. `/resume` and `--resume` open the picker, while an ID argument loads one session directly. A unique UUID prefix is enough.
 

@@ -286,7 +286,7 @@ function toolCall(
 
 async function makeTemporaryDirectory(): Promise<string> {
   const directory = await mkdtemp(
-    join(tmpdir(), "nanocoder-agent-test-"),
+    join(tmpdir(), "minicoder-agent-test-"),
   );
 
   temporaryDirectories.push(directory);
